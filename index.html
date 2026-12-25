@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch Coach</title>
+<meta name="claude:search" content="A stock pitch trainer. Pick a stock, read short notes on it, and answer six short steps (business, edge, mispricing, catalyst, value, risk) with hints and coach feedback. It builds a 2-minute pitch with upside, downside and reward-to-risk, then a portfolio manager asks follow-up questions and grades your answers. Teal header with one card per step. Also called a stock pitch builder or equity research interview practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff5f1,#271d19);--ink:light-dark(#1a1817,#f4e9e4);--mute:light-dark(#614f48,#bca9a1);--line:light-dark(#f0cdc3,#3d2e28);--teal:light-dark(#0d7680,#3fa9b3);--bad:light-dark(#990f3d,#d1496f);--hd:light-dark(#0d7680,#0b4f56)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+a{color:var(--teal)}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+button:disabled{opacity:.45;cursor:wait}
+input,textarea{min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+textarea{min-height:110px;resize:vertical;line-height:1.5;background:var(--bg)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--hd);color:#fff;padding:22px 0 18px}
+header h1{font-size:clamp(32px,7vw,46px);letter-spacing:-.02em}
+header p{margin:4px 0 0;opacity:.9}
+.bar{display:flex;gap:5px;margin-top:16px}
+.bar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.28)}
+.bar i.on{background:#fff}
+</style>
+<header><div class="wrap">
+  <h1>Pitch Coach</h1>
+  <p>Pick a stock. Pitch it in 2 minutes.</p>
+  <div class="bar" id="bar" aria-hidden="true"></div>
+</div></header>
+
+<style>
+.card{background:var(--card);border-radius:14px;padding:20px;margin-top:16px}
+.n{font-size:14px;font-weight:600;color:var(--teal);margin:0 0 4px}
+.card h2{font-size:clamp(26px,6vw,32px)}
+.tip{margin:6px 0 0;color:var(--mute)}
+.ask{font-weight:800;font-size:19px;line-height:1.3;margin:18px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin:16px 0 44px}
+.box{background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px}
+.box p{margin:3px 0}
+.dots{font-weight:800;letter-spacing:2px;color:var(--teal)}
+.st{font-size:14px;color:var(--mute);margin:10px 0 0;min-height:1.2em}
+.vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:520px){.vals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vals label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:10px 4px}
+.stats b{display:block;font-size:24px}
+.stats small{font-size:13px;color:var(--mute)}
+details.notes{background:var(--card);border-radius:14px;margin-top:16px;padding:0 18px}
+details.notes summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:800;list-style:none}
+details.notes summary::-webkit-details-marker{display:none}
+details.notes summary::after{content:"+";font-size:22px;font-weight:400}
+details.notes[open] summary::after{content:"–"}
+.notes .in{padding:0 0 16px;font-size:15px}
+.notes h3{font-size:14px;color:var(--mute);margin:14px 0 4px}
+.notes ul{margin:0;padding-left:18px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+.kv div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.kv b{display:block;font-size:16px}
+.kv small{color:var(--mute);font-size:12px}
+#script{white-space:pre-wrap;line-height:1.65;font-size:17px;margin:0}
+.miss{font-size:15px;margin:14px 0 0}
+.miss b{color:var(--bad)}
+.ok{color:var(--teal);font-weight:600}
+.q{font-weight:800;font-size:20px;line-height:1.3;margin:6px 0 12px}
+.res{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+footer{font-size:13px;color:var(--mute);margin:0 0 44px}
+</style>
+<main class="wrap" id="app"></main>
+
+<script src="demo-data.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => { if (!window.claude) document.body.insertAdjacentHTML('afterbegin', '<div style="position:sticky;top:0;z-index:9999;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:7px 14px;background:#14213d;color:#fff;font:600 13px/1.3 system-ui,sans-serif"><a href="https://hussein-roberts-greenwood.github.io/" style="color:#fff;text-decoration:none">&larr; Hussein Roberts</a><span style="opacity:.8;font-weight:400">Demo: saved research notes</span></div>'); });</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(/[,$\s]/g, '')); return isFinite(n) ? n : null; };
+const sp = v => v == null ? '–' : (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)) + '%';
+const app = $('app');
+
+const STEPS = [
+  {k:'biz', t:'The business', tip:'Explain it so a 12-year-old gets it.', q:c => `What does ${c} do, and why do customers pick it?`,
+   good:'says what it sells, who pays, and why they choose it, in plain words',
+   hint:B => [B.oneLiner, ...(B.howMoney || [])].filter(Boolean).join(' · ')},
+  {k:'edge', t:'The edge', tip:'Name the edge. Prove it with a number.', q:c => `What keeps competitors away from ${c}?`,
+   good:'names a specific edge (brand, switching costs, network, lowest cost, few rivals) and backs it with a number',
+   hint:B => [B.moatHints, B.numbers?.roic && `Return on capital: ${B.numbers.roic}`, B.numbers?.opM && `Margin: ${B.numbers.opM}`].filter(Boolean).join(' · ')},
+  {k:'miss', t:'The mispricing', tip:"A great company isn't enough. Why is the price wrong?", q:() => 'What does the market believe, and why is it wrong?',
+   good:'states what the market believes, a different view, and why the gap exists',
+   hint:B => B.consensus || ''},
+  {k:'cat', t:'The catalyst', tip:'A dated event, not a vibe.', q:() => 'What event in the next 12 months proves you right?',
+   good:'names a specific event with a rough date, and the number to watch',
+   hint:B => (B.catalysts || []).join(' · ')},
+  {k:'val', t:'The value', tip:'Aim to make at least 2× what you could lose.', q:() => 'How did you get your base case?', val:true,
+   good:"uses a simple method (like a fair P/E times next year's EPS), an honestly bad bear case, and at least 2:1 reward to risk",
+   hint:B => [B.numbers?.pe && `P/E now: ${B.numbers.pe}`, B.numbers?.pe5 && `Usual P/E: ${B.numbers.pe5}`, "Simple method: next year's EPS × a fair P/E."].filter(Boolean).join(' · ')},
+  {k:'risk', t:'The risk', tip:'Decide now what would prove you wrong.', q:() => "What's the biggest risk, and what would make you sell?",
+   good:'names a risk specific to this company and a clear sell trigger',
+   hint:B => (B.bear || []).join(' · ')}
+];
+const N = STEPS.length;
+
+const SAMPLE_B = {sample:true, company:'Harbor Coffee Co.', ticker:'HRBR', price:'62',
+  oneLiner:'Runs 4,000 coffee cafés. Regulars ordering through its app bring most of the profit.',
+  howMoney:['Café drinks: 75% of sales','Food: 20%','Grocery-store coffee: 5%'],
+  numbers:{revG:'7% a year', opM:'14%, down from 17%', roic:'16%', fcf:'1.05× net income', netDebt:'2.1× EBITDA', pe:'24×', pe5:'29×'},
+  moatHints:'App members visit twice as often and rarely switch.',
+  consensus:'Investors think café visits are falling for good. Stock down 18% this year.',
+  bull:['App members visit 2× as often','Price increases stuck','Below its usual P/E'],
+  bear:['Visits fell 2 quarters in a row','Margins down 3 points in 2 years','More debt than before'],
+  catalysts:['Q1 results in April: are visits recovering?','Spring menu relaunch'], sources:[]};
+
+const KEY = 'pitchcoach-v2';
+const DB = window.DEMO_BRIEFS || {};
+const isDemo = () => !window.claude?.use;
+let S = {B:null, step:0, a:{}, fb:{}, v:{}, pm:null};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) S = Object.assign(S, s); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const co = () => S.B?.company || 'it';
+async function getSample(){ try { return window.claude?.use ? await window.claude.use('sample') : null; } catch { return null; } }
+const go = step => { S.step = step; save(); render(); scrollTo(0, 0); };
+
+function bar(){ $('bar').innerHTML = Array.from({length:N + 2}, (_, i) => `<i class="${S.B && i <= S.step ? 'on' : ''}"></i>`).join(''); }
+function render(){
+  bar();
+  if (!S.B) return start();
+  if (S.step < N) return step(S.step);
+  if (S.step === N) return pitch();
+  return practice();
+}
+
+function notes(){
+  const B = S.B, n = B.numbers || {};
+  const L = {revG:'Sales growth', opM:'Margin', roic:'Return on capital', fcf:'Cash vs. profit', netDebt:'Debt', pe:'P/E now', pe5:'Usual P/E'};
+  const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join('');
+  const src = (B.sources || []).filter(s => /^https?:\/\//.test(s?.url || ''));
+  return `<details class="notes"><summary>${esc(B.company)}${B.ticker ? ' · ' + esc(B.ticker) : ''}</summary><div class="in">
+    <p style="margin:0">${esc(B.oneLiner)}</p>
+    <h3>Key numbers</h3><div class="kv">${B.price ? `<div><b>$${esc(B.price)}</b><small>Price</small></div>` : ''}${Object.keys(L).filter(k => n[k]).map(k => `<div><b>${esc(n[k])}</b><small>${L[k]}</small></div>`).join('')}</div>
+    ${B.bull?.length ? `<h3>Bulls say</h3><ul>${li(B.bull)}</ul>` : ''}${B.bear?.length ? `<h3>Bears say</h3><ul>${li(B.bear)}</ul>` : ''}
+    ${src.length ? `<h3>Sources</h3><ul>${src.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a></li>`).join('')}</ul>` : ''}
+    <p class="mute" style="font-size:13px;margin:12px 0 0">${B.sample ? 'Made-up company, for practice.' : B.asOf ? `Researched ${esc(B.asOf)}. Prices move, so double-check key numbers.` : 'From a web search. Double-check key numbers.'}</p>
+  </div></details>`;
+}
+
+function start(){
+  if (isDemo()) return startDemo();
+  return startLive();
+}
+function startDemo(){
+  const tks = Object.keys(DB);
+  app.innerHTML = `<div class="card"><h2>Pick a stock</h2>
+    <p class="tip">Saved research notes.</p>
+    <div class="row">${tks.map(t => `<button type="button" data-pick="${esc(t)}">${esc(DB[t].company)}</button>`).join('')}<button type="button" class="ghost" id="demo">Practice company</button></div></div>
+    <footer style="margin-top:14px">For learning, not investment advice.</footer>`;
+  $('demo').onclick = () => { S = {B:JSON.parse(JSON.stringify(SAMPLE_B)), step:0, a:{}, fb:{}, v:{price:SAMPLE_B.price}, pm:null}; go(0); };
+  app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const B = JSON.parse(JSON.stringify(DB[b.dataset.pick])); S = {B, step:0, a:{}, fb:{}, v:{price:B.price}, pm:null}; go(0); });
+}
+function startLive(){
+  app.innerHTML = `<div class="card"><h2>Pick a stock</h2>
+    <form id="sf" class="row" style="display:grid;grid-template-columns:minmax(0,1fr) auto"><input id="tk" placeholder="Ticker or company" autocomplete="off" spellcheck="false" aria-label="Ticker or company"><button id="sb">Start</button></form>
+    <div class="row"><button type="button" class="ghost" id="demo">Try a sample</button></div>
+    <p class="st" id="st" role="status"></p></div>
+    <footer style="margin-top:14px">For learning, not investment advice.</footer>`;
+  $('demo').onclick = () => { S = {B:JSON.parse(JSON.stringify(SAMPLE_B)), step:0, a:{}, fb:{}, v:{price:SAMPLE_B.price}, pm:null}; go(0); };
+  $('sf').onsubmit = async e => {
+    e.preventDefault(); const q = $('tk').value.trim(); if (!q) return;
+    $('sb').disabled = true; $('st').textContent = 'Connecting…';
+    const sample = await getSample();
+    if (!sample){ $('sb').disabled = false; $('st').textContent = 'Real stocks work when this app is opened on claude.ai. Try the sample.'; return; }
+    let ws = false; try { ws = !!(await sample.limits())?.webSearch; } catch {}
+    $('st').textContent = `Reading up on ${q}. About a minute…`;
+    try {
+      const B = await sample.json(`Write short research notes on the public company "${q}" for a student learning to pitch stocks.${ws ? ' Search the web for current figures.' : ''}
+Return ONLY JSON. Keep every string short and plain, with units (like "16%" or "24×"). Use null for anything you can't find. Never guess numbers.
+{"company":"","ticker":"","price":"current share price, number only","oneLiner":"what it does, one sentence","howMoney":["2-3 parts of the business with % of sales"],"numbers":{"revG":"avg yearly sales growth, 3 yrs","opM":"operating margin and its trend","roic":"return on invested capital","fcf":"free cash flow vs. net income","netDebt":"net debt / EBITDA","pe":"P/E now","pe5":"5-year average P/E"},"moatHints":"what keeps rivals away, with one fact","consensus":"what investors believe now and how the stock has moved this year","bull":["3 short points with numbers"],"bear":["3 short points with numbers"],"catalysts":["2-3 dated events in the next 12 months"],"sources":[{"title":"","url":"https://"}]}`, {...(ws ? {webSearch:true} : {}), modelTier:'complex'});
+      if (!B || !B.company) throw {};
+      S = {B, step:0, a:{}, fb:{}, v:{price: num(B.price) != null ? String(num(B.price)) : ''}, pm:null}; go(0);
+    } catch (err){
+      $('st').textContent = err?.code === 'not_granted' ? 'Pitch Coach needs your OK to research. Try again and allow it.' : "That didn't work. Try again, or try the sample.";
+      const b = $('sb'); if (b) b.disabled = false;
+    }
+  };
+}
+
+function valMath(){
+  const p = num(S.v.price), be = num(S.v.bear), ba = num(S.v.base), bu = num(S.v.bull);
+  const up = p && ba != null ? (ba/p - 1)*100 : null, down = p && be != null ? (be/p - 1)*100 : null;
+  return {p, be, ba, bu, up, down, ratio: up != null && down != null && down < 0 ? up/(-down) : null};
+}
+const ratioTxt = r => r == null ? '–' : r.toFixed(1) + ' : 1';
+const fbHTML = f => `<div class="box"><p class="dots" aria-label="${f.score} of 5">${'●'.repeat(f.score)}${'○'.repeat(5 - f.score)}</p>${f.good ? `<p><b>Good:</b> ${esc(f.good)}</p>` : ''}${f.fix ? `<p><b>Fix:</b> ${esc(f.fix)}</p>` : ''}${f.check ? `<p><b>Check:</b> ${esc(f.check)}</p>` : ''}</div>`;
+
+function step(i){
+  const s = STEPS[i], m = valMath();
+  const vals = s.val ? `<div class="vals">${[['price','Price'],['bear','Bear case'],['base','Base case'],['bull','Bull case']].map(([k, l]) => `<label>${l} ($)<input data-v="${k}" inputmode="decimal" value="${esc(S.v[k] ?? '')}"></label>`).join('')}</div>
+    <div class="stats"><div><b id="mU">${sp(m.up)}</b><small>upside</small></div><div><b id="mD">${sp(m.down)}</b><small>downside</small></div><div><b id="mR">${ratioTxt(m.ratio)}</b><small>reward : risk</small></div></div>` : '';
+  app.innerHTML = notes() + `<div class="card"><p class="n">${i + 1} of ${N}</p><h2>${s.t}</h2><p class="tip">${esc(s.tip)}</p>
+    <p class="ask">${esc(s.q(co()))}</p>${vals}
+    <textarea id="ans" aria-label="Your answer" placeholder="2 or 3 sentences">${esc(S.a[s.k] || '')}</textarea>
+    <div class="row"><button type="button" id="fb">${isDemo() ? 'Compare' : 'Feedback'}</button><button type="button" class="ghost" id="hint">Hint</button></div>
+    <div id="hintBox"></div><div id="fbBox">${S.fb[s.k] ? fbHTML(S.fb[s.k]) : ''}</div></div>
+    <div class="nav"><button type="button" class="ghost" id="back">${i === 0 ? 'New stock' : 'Back'}</button><button type="button" id="next">${i === N - 1 ? 'See my pitch' : 'Next'}</button></div>`;
+  $('ans').oninput = e => { S.a[s.k] = e.target.value; save(); };
+  app.querySelectorAll('[data-v]').forEach(inp => inp.oninput = () => { S.v[inp.dataset.v] = inp.value; const m = valMath(); $('mU').textContent = sp(m.up); $('mD').textContent = sp(m.down); $('mR').textContent = ratioTxt(m.ratio); save(); });
+  $('hint').onclick = () => { const h = s.hint(S.B); $('hintBox').innerHTML = `<div class="box">${esc(h || 'No hint found for this one.')}</div>`; };
+  $('back').onclick = () => { if (i > 0) return go(i - 1); if (confirmNew()) { S.B = null; save(); render(); } };
+  $('next').onclick = () => go(i + 1);
+  $('fb').onclick = () => feedback(s);
+}
+let armed = false;
+function confirmNew(){ if (armed) return true; armed = true; $('back').textContent = 'Tap again to switch'; setTimeout(() => { armed = false; const b = $('back'); if (b && S.step === 0) b.textContent = 'New stock'; }, 3000); return false; }
+
+async function feedback(s){
+  const ans = (S.a[s.k] || '').trim();
+  if (ans.split(/\s+/).length < 5){ $('fbBox').innerHTML = '<div class="box">Write a bit more first.</div>'; return; }
+  const btn = $('fb'); btn.disabled = true; $('fbBox').innerHTML = '<div class="box mute">Reading…</div>';
+  const sample = await getSample();
+  if (!sample){ btn.disabled = false; const ex = S.B.model?.[s.k]; $('fbBox').innerHTML = `<div class="box"><p><b>Check yours:</b> a strong answer ${esc(s.good)}.</p>${ex ? `<p style="margin-top:10px"><b>Example answer:</b> ${esc(ex)}</p>` : ''}</div>`; return; }
+  const extra = s.val ? `\nTheir values: price ${S.v.price}, bear ${S.v.bear}, base ${S.v.base}, bull ${S.v.bull}` : '';
+  try {
+    const f = await sample.json(`You coach a college sophomore preparing for a buy-side equity research internship. They're writing one part of a stock pitch.
+Part: ${s.t}. Question: ${s.q(co())}
+A strong answer ${s.good}.
+Company notes (JSON): ${JSON.stringify(S.B)}
+Their answer: """${ans}"""${extra}
+Judge only this part. Be honest, specific and brief. Don't write the answer for them. Flag anything that contradicts the notes.
+Return ONLY JSON: {"score": 1-5, "good": "under 15 words", "fix": "one specific change, under 20 words", "check": "a wrong fact to verify, under 15 words, or empty"}`, {modelTier:'default'});
+    S.fb[s.k] = {score: Math.max(1, Math.min(5, Math.round(+f.score || 1))), good:String(f.good || ''), fix:String(f.fix || ''), check:String(f.check || '')}; save();
+    $('fbBox').innerHTML = fbHTML(S.fb[s.k]);
+  } catch (err){
+    $('fbBox').innerHTML = `<div class="box">${err?.code === 'not_granted' ? 'Feedback needs your OK. Try again and allow it.' : "That didn't work. Try again."}</div>`;
+  } finally { btn.disabled = false; }
+}
+
+function script(){
+  const B = S.B, m = valMath(), a = k => (S.a[k] || '').trim();
+  const end = t => /[.!?]$/.test(t) ? t : t + '.';
+  const parts = [`I'm recommending ${B.company}${B.ticker ? ` (${B.ticker})` : ''}${m.p ? ` at $${m.p}` : ''}.${m.ba != null ? ` I think it's worth $${m.ba}${m.up != null ? `, ${sp(m.up)} upside` : ''}.` : ''}`];
+  for (const k of ['biz', 'edge', 'miss', 'cat']) if (a(k)) parts.push(end(a(k)));
+  const v = [a('val') ? end(a('val')) : '', m.be != null && m.bu != null ? `Bear case $${m.be} (${sp(m.down)}), bull case $${m.bu}${m.p ? ` (${sp((m.bu/m.p - 1)*100)})` : ''}.` : ''].filter(Boolean).join(' ');
+  if (v) parts.push(v);
+  if (a('risk')) parts.push(end(a('risk')));
+  return parts.join('\n\n');
+}
+function pitch(){
+  const txt = script(), words = txt.split(/\s+/).filter(Boolean).length, m = valMath();
+  const mins = Math.max(.5, Math.round(words/150*2)/2);
+  const missing = STEPS.filter(s => !(S.a[s.k] || '').trim()).map(s => s.t.replace('The ', ''));
+  if (m.ratio == null || m.ratio < 2) missing.push('2:1 reward to risk');
+  if (words < 200) missing.push('length (aim for 2 minutes)');
+  if (words > 450) missing.push('length (over 3 minutes)');
+  app.innerHTML = notes() + `<div class="card"><h2>Your pitch</h2><p class="tip">About ${mins} min out loud.</p>
+    <div class="stats" style="margin-top:14px"><div><b>${sp(m.up)}</b><small>upside</small></div><div><b>${sp(m.down)}</b><small>downside</small></div><div><b>${ratioTxt(m.ratio)}</b><small>reward : risk</small></div></div>
+    <p id="script"></p>
+    <p class="miss">${missing.length ? `<b>Missing:</b> ${esc(missing.join(', '))}` : '<span class="ok">Complete.</span>'}</p>
+    <div class="row"><button type="button" class="ghost" id="copy">Copy</button></div></div>
+    <div class="nav"><button type="button" class="ghost" id="back">Edit</button><button type="button" id="next">Practice</button></div>`;
+  $('script').textContent = txt;
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select the text to copy'; } };
+  $('back').onclick = () => go(N - 1);
+  $('next').onclick = () => go(N + 1);
+}
+
+const pmRes = r => r.self ? `<div class="box"><p><b>What a PM wants to hear:</b> ${esc(r.missing)}</p></div>` : `<div class="box"><p class="dots" aria-label="${r.score} of 5">${'●'.repeat(r.score)}${'○'.repeat(5 - r.score)}</p>${r.heard ? `<p><b>Landed:</b> ${esc(r.heard)}</p>` : ''}${r.missing ? `<p><b>They wanted:</b> ${esc(r.missing)}</p>` : ''}</div>`;
+function practice(){
+  const P = S.pm;
+  let body;
+  if (!P) body = `<h2>Practice</h2><p class="tip">A portfolio manager asks 3 questions about your pitch.</p><div class="row"><button type="button" id="pmGo">Start</button></div><p class="st" id="st"></p>`;
+  else if (P.i < P.qs.length){
+    const r = P.res[P.i];
+    body = `<p class="n">Question ${P.i + 1} of ${P.qs.length}</p><p class="q">${esc(P.qs[P.i])}</p><textarea id="pa" aria-label="Your answer" placeholder="Answer like you would out loud">${esc(P.ans[P.i] || '')}</textarea>
+      <div class="row"><button type="button" id="grade">${r ? (r.self ? 'Show again' : 'Grade again') : 'Answer'}</button>${r ? `<button type="button" class="ghost" id="nq">${P.i === P.qs.length - 1 ? 'Finish' : 'Next question'}</button>` : ''}</div><div id="pr">${r ? pmRes(r) : ''}</div>`;
+  } else {
+    const avg = P.res.reduce((a, r) => a + (r.score || 0), 0)/P.res.length, self = P.res.some(r => r.self);
+    body = `<h2>${self ? 'Done' : avg.toFixed(1) + ' out of 5'}</h2>${P.res.map((r, i) => `<div class="res"><p style="margin:0 0 4px"><b>${esc(P.qs[i])}</b></p>${pmRes(r)}</div>`).join('')}<div class="row"><button type="button" id="again">${isDemo() ? 'Start over' : '3 new questions'}</button></div>`;
+  }
+  app.innerHTML = notes() + `<div class="card">${body}</div><div class="nav"><button type="button" class="ghost" id="back">My pitch</button><button type="button" class="ghost" id="new">New stock</button></div>`;
+  $('back').onclick = () => go(N);
+  $('new').onclick = () => { S = {B:null, step:0, a:{}, fb:{}, v:{}, pm:null}; save(); render(); scrollTo(0, 0); };
+  if ($('pmGo')) $('pmGo').onclick = startPM;
+  if ($('again')) $('again').onclick = () => { S.pm = null; startPM(); };
+  if ($('pa')){ $('pa').oninput = e => { P.ans[P.i] = e.target.value; save(); }; $('grade').onclick = gradePM; }
+  if ($('nq')) $('nq').onclick = () => { P.i++; save(); practice(); scrollTo(0, 0); };
+}
+async function startPM(){
+  const st = $('st'), b = $('pmGo') || $('again');
+  if (b) b.disabled = true; if (st) st.textContent = 'Reading your pitch…';
+  const sample = await getSample();
+  if (!sample){ const Q = S.B.pmq || []; if (!Q.length){ if (st) st.textContent = 'No saved questions for this one. Read your pitch to a friend and ask them to push back.'; if (b) b.disabled = false; return; } S.pm = {qs:Q.map(x => x.q), want:Q.map(x => x.want), i:0, ans:[], res:[]}; save(); practice(); return; }
+  try {
+    const d = await sample.json(`You are a portfolio manager at a long-only investment firm. A college sophomore interviewing for a research internship just gave this pitch:
+"""${script()}"""
+Company notes (JSON): ${JSON.stringify(S.B)}
+Ask the 3 hardest, fairest follow-up questions you would really ask, aimed at the weakest parts. Plain words, each under 25 words.
+Return ONLY JSON: {"questions":["","",""]}`, {modelTier:'default'});
+    const qs = (d?.questions || []).map(String).filter(Boolean).slice(0, 3);
+    if (!qs.length) throw {};
+    S.pm = {qs, i:0, ans:[], res:[]}; save(); practice();
+  } catch (err){
+    if (st) st.textContent = err?.code === 'not_granted' ? 'Practice needs your OK. Try again and allow it.' : "That didn't work. Try again.";
+    if (b) b.disabled = false;
+  }
+}
+async function gradePM(){
+  const P = S.pm, ans = (P.ans[P.i] || '').trim();
+  if (ans.split(/\s+/).length < 5){ $('pr').innerHTML = '<div class="box">Write a fuller answer first.</div>'; return; }
+  const g = $('grade'); g.disabled = true; $('pr').innerHTML = '<div class="box mute">Thinking…</div>';
+  const sample = await getSample();
+  if (!sample){ P.res[P.i] = {self:true, missing:(P.want || [])[P.i] || ''}; save(); practice(); return; }
+  try {
+    const r = await sample.json(`You are a portfolio manager interviewing a college sophomore for a research internship. Their pitch:
+"""${script()}"""
+Company notes (JSON): ${JSON.stringify(S.B)}
+Your question: ${P.qs[P.i]}
+Their answer: """${ans}"""
+Grade the thinking, not the polish. Return ONLY JSON: {"score": 1-5, "heard": "what landed, under 15 words", "missing": "what you wanted to hear, under 25 words"}`, {modelTier:'default'});
+    P.res[P.i] = {score: Math.max(1, Math.min(5, Math.round(+r.score || 1))), heard:String(r.heard || ''), missing:String(r.missing || '')}; save(); practice();
+  } catch (err){
+    $('pr').innerHTML = `<div class="box">${err?.code === 'not_granted' ? 'Grading needs your OK. Try again and allow it.' : "That didn't work. Try again."}</div>`; g.disabled = false;
+  }
+}
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+render();
+const boot = d => { if (d && d.B && !S.B){ S = Object.assign(S, d); render(); } };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? null);
+}
+</script>
+</body>
+</html>
